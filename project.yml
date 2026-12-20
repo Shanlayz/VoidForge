@@ -59,6 +59,8 @@ targets:
       path: Config/Widgets-Info.plist
       properties:
         CFBundleDisplayName: Void Widgets
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
         UIAppFonts:
           - ndot-47-inspired-by-nothing.otf
           - SpaceGrotesk-Regular.ttf
