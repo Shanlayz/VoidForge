@@ -20,8 +20,7 @@ jobs:
       - name: Type-check Swift sources
         run: |
           set -euo pipefail
-          mapfile -t files < <(find Sources -name '*.swift' -print)
-          xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -target arm64-apple-ios17.0 "${files[@]}"
+          find Sources -name '*.swift' -print0 | xargs -0 xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -target arm64-apple-ios17.0
 
       - name: Build unsigned device app
         run: >
