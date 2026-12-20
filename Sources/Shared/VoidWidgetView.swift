@@ -24,6 +24,20 @@ struct VoidWidgetView: View {
       }
     }
     .containerBackground(palette.background, for: .widget)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(accessibilitySummary)
+  }
+
+  private var accessibilitySummary: String {
+    let time = "\(VoidTime.hour(date)):\(VoidTime.minutes(date)) \(VoidTime.period(date, uppercase: true))"
+    switch kind {
+    case .dotClock:
+      return "\(VoidTime.weekday(date)), \(time), DATE \(VoidTime.day(date)), MONTH \(VoidTime.month(date))"
+    case .morseClock:
+      return "Morse Clock, \(time), \(VoidTime.shortDate(date))"
+    case .modernWeatherCalendar:
+      return "\(time), \(weather.condition), \(Int(weather.temperature.rounded())) degrees Celsius, \(weather.locationName)"
+    }
   }
 
   @ViewBuilder
