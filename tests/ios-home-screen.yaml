@@ -1,6 +1,11 @@
 appId: com.mikhhakimisteam.widgetem
 ---
 - stopApp
+- runFlow:
+    when:
+      visible: "Allow While Using App"
+    commands:
+      - tapOn: "Allow While Using App"
 - pressKey: home
 - swipe:
     direction: LEFT
