@@ -1,0 +1,80 @@
+name: VoidForge
+options:
+  bundleIdPrefix: com.mikhhakimisteam
+  deploymentTarget:
+    iOS: "17.0"
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  VoidForge:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/App
+      - path: Sources/Shared
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mikhhakimisteam.widgetem
+    info:
+      path: Config/App-Info.plist
+      properties:
+        CFBundleDisplayName: Void Widgets
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.lifestyle
+        NSLocationWhenInUseUsageDescription: Allow Void Widgets to use your location for local weather.
+        UIAppFonts:
+          - ndot-47-inspired-by-nothing.otf
+          - SpaceGrotesk-Regular.ttf
+          - SpaceGrotesk-Bold.ttf
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities:
+          - arm64
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    entitlements:
+      path: Config/App.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.mikhhakimisteam.widgetem.VH2NSXU4HM
+    dependencies:
+      - target: VoidWidgets
+  VoidWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Sources/Widgets
+      - path: Sources/Shared
+      - path: Resources/Fonts
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mikhhakimisteam.widgetem.VoidWidgets
+    info:
+      path: Config/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: Void Widgets
+        UIAppFonts:
+          - ndot-47-inspired-by-nothing.otf
+          - SpaceGrotesk-Regular.ttf
+          - SpaceGrotesk-Bold.ttf
+    entitlements:
+      path: Config/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.mikhhakimisteam.widgetem.VH2NSXU4HM
+  VoidForgeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/Unit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mikhhakimisteam.widgetem.tests
+    dependencies:
+      - target: VoidForge

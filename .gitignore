@@ -1,0 +1,9 @@
+.DS_Store
+build/
+DerivedData/
+Config/
+VoidForge.xcodeproj/
+discover.png
+home-dot-clock.png
+home-hierarchy.txt
+maestro-debug/

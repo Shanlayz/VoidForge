@@ -1,0 +1,71 @@
+name: Test Void Widgets on iOS simulator
+
+on:
+  workflow_dispatch:
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Select and boot an iPhone simulator
+        run: |
+          set -euo pipefail
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(device["udid"] for runtime,devices in data["devices"].items() if "iOS" in runtime for device in devices if device["isAvailable"] and device["name"].startswith("iPhone")))')
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE_ID" || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+
+      - name: Build and run unit tests
+        run: >
+          xcodebuild test
+          -project VoidForge.xcodeproj
+          -scheme VoidForge
+          -destination "platform=iOS Simulator,id=$DEVICE_ID"
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=YES
+          CODE_SIGNING_REQUIRED=YES
+          CODE_SIGN_IDENTITY="-"
+          DEVELOPMENT_TEAM=""
+
+      - name: Launch Void Widgets
+        run: |
+          set -euo pipefail
+          xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/VoidForge.app
+          xcrun simctl launch "$DEVICE_ID" com.mikhhakimisteam.widgetem
+          sleep 30
+          xcrun simctl io "$DEVICE_ID" screenshot discover.png
+
+      - name: Install Maestro
+        run: |
+          brew tap mobile-dev-inc/tap
+          brew trust --formula mobile-dev-inc/tap/maestro
+          brew install mobile-dev-inc/tap/maestro
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+
+      - name: Add Dot Clock to the Home Screen
+        run: |
+          status=0
+          maestro test tests/ios-home-screen.yaml || status=$?
+          maestro hierarchy > home-hierarchy.txt || true
+          xcrun simctl io "$DEVICE_ID" screenshot home-dot-clock.png
+          cp -R "$HOME/.maestro/tests" maestro-debug || true
+          exit "$status"
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: void-simulator-evidence
+          path: |
+            discover.png
+            home-dot-clock.png
+            home-hierarchy.txt
+            maestro-debug/
+          retention-days: 14

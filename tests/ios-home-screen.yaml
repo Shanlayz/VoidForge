@@ -1,0 +1,27 @@
+appId: com.mikhhakimisteam.widgetem
+---
+- stopApp
+- pressKey: home
+- swipe:
+    direction: LEFT
+- longPressOn:
+    point: "50%,75%"
+- takeScreenshot: after-long-press
+- tapOn: "Edit"
+- tapOn: "Add Widget"
+- tapOn:
+    text: "Search.*"
+- inputText: "Void Widgets"
+- takeScreenshot: gallery-search-result
+- tapOn:
+    point: "30%,30%"
+- waitForAnimationToEnd
+- takeScreenshot: gallery-detail
+- assertVisible: "Void Widgets"
+- assertVisible: "Dot Clock"
+- tapOn:
+    point: "50%,91%"
+- waitForAnimationToEnd
+- assertVisible: "DATE"
+- assertVisible: "MONTH"
+- takeScreenshot: home-dot-clock

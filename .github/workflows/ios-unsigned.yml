@@ -1,0 +1,55 @@
+name: Build unsigned Void Widgets IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  unsigned-ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Type-check Swift sources
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find Sources -name '*.swift' -print)
+          xcrun --sdk iphoneos swiftc -typecheck -swift-version 5 -target arm64-apple-ios17.0 "${files[@]}"
+
+      - name: Build unsigned device app
+        run: >
+          xcodebuild
+          -project VoidForge.xcodeproj
+          -scheme VoidForge
+          -configuration Release
+          -destination generic/platform=iOS
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_REQUIRED=NO
+          CODE_SIGN_IDENTITY=""
+          DEVELOPMENT_TEAM=""
+          build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          test -d build/Build/Products/Release-iphoneos/VoidForge.app/PlugIns/VoidWidgets.appex
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VoidForge.app Payload/
+          zip -qry VoidWidgets-unsigned.ipa Payload
+          shasum -a 256 VoidWidgets-unsigned.ipa > VoidWidgets-unsigned.ipa.sha256
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: VoidWidgets-unsigned-ipa
+          path: |
+            VoidWidgets-unsigned.ipa
+            VoidWidgets-unsigned.ipa.sha256
+          retention-days: 14
