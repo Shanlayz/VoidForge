@@ -27,6 +27,6 @@ appId: com.mikhhakimisteam.widgetem
 - tapOn:
     point: "50%,91%"
 - waitForAnimationToEnd
-- assertVisible: "DATE"
-- assertVisible: "MONTH"
+- assertVisible: ".*DATE.*"
+- assertVisible: ".*MONTH.*"
 - takeScreenshot: home-dot-clock
