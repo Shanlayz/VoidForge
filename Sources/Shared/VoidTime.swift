@@ -1,7 +1,7 @@
 import Foundation
 import WidgetKit
 
-struct VoidEntry: TimelineEntry {
+struct VoidEntry: TimelineEntry, Sendable {
   let date: Date
   let kind: VoidWidgetKind
   let configuration: VoidAppearanceIntent

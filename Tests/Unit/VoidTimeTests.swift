@@ -37,6 +37,13 @@ final class VoidTimeTests: XCTestCase {
     XCTAssertEqual(VoidWeatherSnapshot.fallback.condition, "Partly cloudy")
   }
 
+  func testWidgetDeepLinksResolveToTheirOriginalKind() {
+    for kind in VoidWidgetKind.allCases {
+      XCTAssertEqual(VoidWidgetKind(deepLink: kind.deepLinkURL), kind)
+    }
+    XCTAssertNil(VoidWidgetKind(deepLink: URL(string: "https://example.com")!))
+  }
+
   func testCompactWeatherConditionsStayReadable() {
     XCTAssertEqual(weather(code: 2).compactCondition, "P. cloudy")
     XCTAssertEqual(weather(code: 56).compactCondition, "Frz drizzle")

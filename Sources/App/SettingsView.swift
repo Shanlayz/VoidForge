@@ -34,6 +34,7 @@ struct SettingsView: View {
           Button("Update Location") {
             location.requestWhenNeeded()
           }
+          .accessibilityIdentifier("update-location-button")
           Button {
             guard !isSyncing else { return }
             isSyncing = true
@@ -47,16 +48,19 @@ struct SettingsView: View {
           } label: {
             if isSyncing {
               ProgressView()
+                .accessibilityLabel("Syncing widgets")
             } else {
               Text("Sync Widgets")
             }
           }
           .disabled(isSyncing)
+          .accessibilityIdentifier("sync-widgets-button")
 
           if !syncMessage.isEmpty {
             Text(syncMessage)
               .font(.custom("SpaceGrotesk-Regular", size: 13))
               .foregroundStyle(.secondary)
+              .accessibilityIdentifier("sync-status")
           }
         }
 

@@ -26,6 +26,7 @@ struct DiscoverView: View {
             VStack(alignment: .leading, spacing: 6) {
               Text("Discover Widgets")
                 .font(.custom("SpaceGrotesk-Bold", size: 32))
+                .accessibilityIdentifier("discover-title")
               Text("Customize your home screen.")
                 .font(.custom("SpaceGrotesk-Regular", size: 15))
                 .foregroundStyle(.secondary)
@@ -46,6 +47,10 @@ struct DiscoverView: View {
                     in: Capsule()
                   )
                   .foregroundStyle(category == item ? .white : .primary)
+                  .frame(minHeight: 44)
+                  .accessibilityIdentifier("category-\(item)")
+                  .accessibilityValue(category == item ? "Selected" : "Not selected")
+                  .accessibilityInputLabels([item, "\(item) category"])
                 }
               }
             }
@@ -59,6 +64,7 @@ struct DiscoverView: View {
                 Image(systemName: "square.dashed")
                   .font(.system(size: 30))
                   .foregroundStyle(.secondary)
+                  .accessibilityHidden(true)
                 Text("No widgets here yet")
                   .font(.custom("SpaceGrotesk-Bold", size: 18))
                 Text("Choose another category to see the current collection.")

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct YourWidgetsView: View {
   @AppStorage("accent") private var accent = "default"
-  @State private var selected = VoidWidgetKind.dotClock
+  @Binding var selected: VoidWidgetKind
 
   var body: some View {
     NavigationStack {
@@ -19,6 +19,7 @@ struct YourWidgetsView: View {
               }
             }
             .pickerStyle(.menu)
+            .accessibilityIdentifier("widget-picker")
 
             VStack(alignment: .leading, spacing: 14) {
               Text("Preview and edit")
@@ -57,7 +58,9 @@ struct YourWidgetsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
+                    .frame(minHeight: 44)
                     .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+                    .accessibilityIdentifier("accent-\(option.rawValue)")
                   }
                   .buttonStyle(.plain)
                 }

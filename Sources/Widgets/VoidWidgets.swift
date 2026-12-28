@@ -60,6 +60,7 @@ struct DotClockWidget: Widget {
         accent: entry.configuration.accent,
         weather: VoidWeatherStore.snapshot()
       )
+      .widgetURL(VoidWidgetKind.dotClock.deepLinkURL)
     }
     .configurationDisplayName(VoidWidgetKind.dotClock.displayName)
     .description(VoidWidgetKind.dotClock.subtitle)
@@ -80,6 +81,7 @@ struct MorseClockWidget: Widget {
         accent: entry.configuration.accent,
         weather: VoidWeatherStore.snapshot()
       )
+      .widgetURL(VoidWidgetKind.morseClock.deepLinkURL)
     }
     .configurationDisplayName(VoidWidgetKind.morseClock.displayName)
     .description(VoidWidgetKind.morseClock.subtitle)
@@ -100,6 +102,7 @@ struct ModernWeatherCalendarWidget: Widget {
         accent: entry.configuration.accent,
         weather: VoidWeatherStore.snapshot()
       )
+      .widgetURL(VoidWidgetKind.modernWeatherCalendar.deepLinkURL)
     }
     .configurationDisplayName(VoidWidgetKind.modernWeatherCalendar.displayName)
     .description(VoidWidgetKind.modernWeatherCalendar.subtitle)

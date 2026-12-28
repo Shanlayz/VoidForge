@@ -93,7 +93,7 @@ struct VoidPalette {
   }
 }
 
-enum VoidWidgetKind: String, CaseIterable, Identifiable {
+enum VoidWidgetKind: String, CaseIterable, Identifiable, Sendable {
   case dotClock = "DotClock"
   case morseClock = "MorseClock"
   case modernWeatherCalendar = "ModernWeatherCalendar"
@@ -121,6 +121,15 @@ enum VoidWidgetKind: String, CaseIterable, Identifiable {
     case .dotClock, .morseClock: "Timekeepers"
     case .modernWeatherCalendar: "Calendars"
     }
+  }
+
+  var deepLinkURL: URL {
+    URL(string: "voidwidgets://widget/\(rawValue)")!
+  }
+
+  init?(deepLink url: URL) {
+    guard url.scheme == "voidwidgets", url.host == "widget" else { return nil }
+    self.init(rawValue: url.lastPathComponent)
   }
 
   var canvas: CGSize {

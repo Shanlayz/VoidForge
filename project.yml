@@ -26,6 +26,10 @@ targets:
       path: Config/App-Info.plist
       properties:
         CFBundleDisplayName: Void Widgets
+        CFBundleURLTypes:
+          - CFBundleURLName: com.mikhhakimisteam.widgetem
+            CFBundleURLSchemes:
+              - voidwidgets
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.lifestyle
         NSLocationWhenInUseUsageDescription: Allow Void Widgets to use your location for local weather.

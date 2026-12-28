@@ -1,7 +1,7 @@
 import Foundation
 import WidgetKit
 
-struct VoidWeatherSnapshot: Codable {
+struct VoidWeatherSnapshot: Codable, Sendable {
   let locationName: String
   let latitude: Double
   let longitude: Double
@@ -53,8 +53,8 @@ struct VoidWeatherSnapshot: Codable {
   }
 }
 
-private struct VoidOpenMeteoResponse: Decodable {
-  struct Current: Decodable {
+private struct VoidOpenMeteoResponse: Decodable, Sendable {
+  struct Current: Decodable, Sendable {
     let temperature: Double
     let weatherCode: Int
 
@@ -64,7 +64,7 @@ private struct VoidOpenMeteoResponse: Decodable {
     }
   }
 
-  struct Daily: Decodable {
+  struct Daily: Decodable, Sendable {
     let high: [Double]
     let low: [Double]
 
@@ -76,6 +76,49 @@ private struct VoidOpenMeteoResponse: Decodable {
 
   let current: Current
   let daily: Daily
+}
+
+struct VoidWeatherClient: Sendable {
+  let session: URLSession
+
+  func refresh(basedOn current: VoidWeatherSnapshot) async -> VoidWeatherSnapshot? {
+    var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")
+    components?.queryItems = [
+      URLQueryItem(name: "latitude", value: String(current.latitude)),
+      URLQueryItem(name: "longitude", value: String(current.longitude)),
+      URLQueryItem(name: "current", value: "temperature_2m,weather_code"),
+      URLQueryItem(name: "daily", value: "temperature_2m_max,temperature_2m_min"),
+      URLQueryItem(name: "timezone", value: "auto"),
+      URLQueryItem(name: "forecast_days", value: "1")
+    ]
+    guard let url = components?.url else { return nil }
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 15
+    request.cachePolicy = .reloadIgnoringLocalCacheData
+
+    guard let (data, response) = try? await session.data(for: request),
+          let httpResponse = response as? HTTPURLResponse,
+          (200...299).contains(httpResponse.statusCode),
+          let weather = try? JSONDecoder().decode(VoidOpenMeteoResponse.self, from: data),
+          let high = weather.daily.high.first,
+          let low = weather.daily.low.first,
+          weather.current.temperature.isFinite,
+          high.isFinite,
+          low.isFinite else {
+      return nil
+    }
+
+    return VoidWeatherSnapshot(
+      locationName: current.locationName,
+      latitude: current.latitude,
+      longitude: current.longitude,
+      temperature: weather.current.temperature,
+      high: high,
+      low: low,
+      weatherCode: weather.current.weatherCode,
+      fetchedAt: Date()
+    )
+  }
 }
 
 enum VoidWeatherStore {
@@ -117,46 +160,13 @@ enum VoidWeatherStore {
   }
 
   @discardableResult
-  static func refreshIfNeeded(force: Bool = false) async -> Bool {
+  static func refreshIfNeeded(force: Bool = false, session: URLSession = .shared) async -> Bool {
     let current = snapshot()
     if !force && Date().timeIntervalSince(current.fetchedAt) < 1800 { return true }
-
-    var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")
-    components?.queryItems = [
-      URLQueryItem(name: "latitude", value: String(current.latitude)),
-      URLQueryItem(name: "longitude", value: String(current.longitude)),
-      URLQueryItem(name: "current", value: "temperature_2m,weather_code"),
-      URLQueryItem(name: "daily", value: "temperature_2m_max,temperature_2m_min"),
-      URLQueryItem(name: "timezone", value: "auto"),
-      URLQueryItem(name: "forecast_days", value: "1")
-    ]
-    guard let url = components?.url else { return false }
-    var request = URLRequest(url: url)
-    request.timeoutInterval = 15
-    request.cachePolicy = .reloadIgnoringLocalCacheData
-
-    guard let (data, response) = try? await URLSession.shared.data(for: request),
-          let httpResponse = response as? HTTPURLResponse,
-          (200...299).contains(httpResponse.statusCode),
-          let weather = try? JSONDecoder().decode(VoidOpenMeteoResponse.self, from: data),
-          let high = weather.daily.high.first,
-          let low = weather.daily.low.first,
-          weather.current.temperature.isFinite,
-          high.isFinite,
-          low.isFinite else {
+    guard let updated = await VoidWeatherClient(session: session).refresh(basedOn: current) else {
       return false
     }
-
-    save(VoidWeatherSnapshot(
-      locationName: current.locationName,
-      latitude: current.latitude,
-      longitude: current.longitude,
-      temperature: weather.current.temperature,
-      high: high,
-      low: low,
-      weatherCode: weather.current.weatherCode,
-      fetchedAt: Date()
-    ))
+    save(updated)
     WidgetCenter.shared.reloadAllTimelines()
     return true
   }
