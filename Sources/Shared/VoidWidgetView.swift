@@ -57,6 +57,12 @@ private func voidFont(_ size: CGFloat) -> Font {
   .custom("NDOT47inspiredbyNOTHING", size: size)
 }
 
+private func voidFittedFont(_ text: String, base: CGFloat, maxWidth: CGFloat) -> Font {
+  let estimatedWidth = CGFloat(text.count) * base * 0.58
+  let scale = min(1, maxWidth / max(estimatedWidth, maxWidth))
+  return voidFont(max(4.5, base * scale))
+}
+
 private struct VoidDotClockCanvas: View {
   let date: Date
   let palette: VoidPalette
@@ -232,13 +238,16 @@ private struct VoidModernWeatherCanvas: View {
         anchor: .topLeading
       )
       context.draw(
-        Text(weather.condition).font(voidFont(8)).foregroundColor(.black),
+        Text(weather.compactCondition)
+          .font(voidFittedFont(weather.compactCondition, base: 8, maxWidth: 80))
+          .foregroundColor(.black),
         at: CGPoint(x: 242.667, y: 27),
         anchor: .topLeading
       )
       context.draw(
         Text("H \(Int(weather.high.rounded()))°C  L \(Int(weather.low.rounded()))°C")
-          .font(voidFont(6.5)).foregroundColor(.black),
+          .font(voidFittedFont("H \(Int(weather.high.rounded()))°C  L \(Int(weather.low.rounded()))°C", base: 6.5, maxWidth: 82))
+          .foregroundColor(.black),
         at: CGPoint(x: 241.667, y: 43),
         anchor: .topLeading
       )

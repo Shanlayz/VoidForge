@@ -4,6 +4,8 @@ struct SettingsView: View {
   @AppStorage("appearance") private var appearance = "system"
   @AppStorage("accent") private var accent = "default"
   @EnvironmentObject private var location: VoidLocationManager
+  @State private var isSyncing = false
+  @State private var syncMessage = ""
 
   var body: some View {
     NavigationStack {
@@ -32,11 +34,29 @@ struct SettingsView: View {
           Button("Update Location") {
             location.requestWhenNeeded()
           }
-          Button("Sync Widgets") {
+          Button {
+            guard !isSyncing else { return }
+            isSyncing = true
+            syncMessage = ""
             Task {
-              await VoidWeatherStore.refreshIfNeeded(force: true)
+              let updated = await VoidWeatherStore.refreshIfNeeded(force: true)
               VoidWeatherStore.synchronize()
+              syncMessage = updated ? "Weather and widgets updated." : "Couldn’t refresh. Using cached weather."
+              isSyncing = false
             }
+          } label: {
+            if isSyncing {
+              ProgressView()
+            } else {
+              Text("Sync Widgets")
+            }
+          }
+          .disabled(isSyncing)
+
+          if !syncMessage.isEmpty {
+            Text(syncMessage)
+              .font(.custom("SpaceGrotesk-Regular", size: 13))
+              .foregroundStyle(.secondary)
           }
         }
 

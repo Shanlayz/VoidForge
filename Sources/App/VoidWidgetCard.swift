@@ -13,7 +13,8 @@ struct VoidWidgetCard: View {
         accent: accent,
         weather: VoidWeatherStore.snapshot()
       )
-      .frame(width: kind.canvas.width, height: kind.canvas.height)
+      .frame(maxWidth: kind.canvas.width)
+      .aspectRatio(kind.canvas.width / kind.canvas.height, contentMode: .fit)
 
       VStack(alignment: .leading, spacing: 4) {
         Text(kind.displayName)

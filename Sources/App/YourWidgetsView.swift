@@ -18,7 +18,7 @@ struct YourWidgetsView: View {
                 Text(kind.displayName).tag(kind)
               }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
 
             VStack(alignment: .leading, spacing: 14) {
               Text("Preview and edit")
@@ -29,13 +29,14 @@ struct YourWidgetsView: View {
                 accent: VoidAccent(rawValue: accent) ?? .default,
                 weather: VoidWeatherStore.snapshot()
               )
-              .frame(width: selected.canvas.width, height: selected.canvas.height)
+              .frame(maxWidth: selected.canvas.width)
+              .aspectRatio(selected.canvas.width / selected.canvas.height, contentMode: .fit)
             }
 
             VStack(alignment: .leading, spacing: 12) {
               Text("Accent Color")
                 .font(.custom("SpaceGrotesk-Bold", size: 18))
-              LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
+              LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
                 ForEach(VoidAccent.allCases, id: \.self) { option in
                   Button {
                     accent = option.rawValue

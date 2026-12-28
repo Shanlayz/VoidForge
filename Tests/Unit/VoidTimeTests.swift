@@ -36,4 +36,24 @@ final class VoidTimeTests: XCTestCase {
   func testWeatherConditionMapping() {
     XCTAssertEqual(VoidWeatherSnapshot.fallback.condition, "Partly cloudy")
   }
+
+  func testCompactWeatherConditionsStayReadable() {
+    XCTAssertEqual(weather(code: 2).compactCondition, "P. cloudy")
+    XCTAssertEqual(weather(code: 56).compactCondition, "Frz drizzle")
+    XCTAssertEqual(weather(code: 67).compactCondition, "Frz rain")
+    XCTAssertEqual(weather(code: 95).compactCondition, "T-storm")
+  }
+
+  private func weather(code: Int) -> VoidWeatherSnapshot {
+    VoidWeatherSnapshot(
+      locationName: "Test",
+      latitude: 0,
+      longitude: 0,
+      temperature: 20,
+      high: 22,
+      low: 18,
+      weatherCode: code,
+      fetchedAt: .distantPast
+    )
+  }
 }

@@ -53,6 +53,22 @@ struct DiscoverView: View {
             ForEach(widgets) { kind in
               VoidWidgetCard(kind: kind, date: context.date, accent: VoidAccent(rawValue: accent) ?? .default)
             }
+
+            if widgets.isEmpty {
+              VStack(spacing: 8) {
+                Image(systemName: "square.dashed")
+                  .font(.system(size: 30))
+                  .foregroundStyle(.secondary)
+                Text("No widgets here yet")
+                  .font(.custom("SpaceGrotesk-Bold", size: 18))
+                Text("Choose another category to see the current collection.")
+                  .font(.custom("SpaceGrotesk-Regular", size: 13))
+                  .foregroundStyle(.secondary)
+                  .multilineTextAlignment(.center)
+              }
+              .frame(maxWidth: .infinity)
+              .padding(.vertical, 48)
+            }
           }
           .padding(16)
         }
